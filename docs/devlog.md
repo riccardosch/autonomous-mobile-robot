@@ -5,6 +5,23 @@ The *current* state of each part lives in the READMEs; this file keeps the histo
 
 ---
 
+## 2026-12-06: Denser 3D cloud; the floor and the Kinect mount
+
+### Done
+- Dense export from the same database: all depth pixels (`--decimation 1 --voxel 0.01 --max_range 3.5`) give 1.01 M points instead of 445 k, in 9 s on the Pi; walls and furniture become full surfaces. The noise filter of `rtabmap-export` (`--noise_radius`) crashes on views without points: not used.
+- The missing floor understood: in the stored depth images the open floor has no reading at all; what looked like floor at height 0 is the bottom of the walls. Poses (all planar) and calibration are fine.
+- Tilt test in front of free floor: with the Kinect level the floor gets depth only from ~1.3-1.6 m to ~3.5-3.9 m; with ~4° down (1 cm shim) from ~1.1 m.
+- `agv_perception_depth/scripts/kinect_floor_check.py`: read-only tool that fits the floor plane and prints the camera height, pitch and roll, and the depth coverage where the floor should be.
+
+### Decision
+- The Kinect stays level, so that it sees walls and furniture high up. The floor is mapped piece by piece as it enters the 1.3-3.5 m band in front of the robot; the 3D route must look at every floor area from that distance. Low obstacles closer than ~1.3 m are not seen on the floor: a known risk, to be handled by the exploration and driving strategy.
+
+### Learned
+- The Kinect v1 gives no depth on a floor seen below ~10° (its infrared pattern is stretched too much): mounted 10 cm high and level, that is everything closer than ~1.3 m.
+- A floor seen only far and grazing does not pin down the camera height or roll (three fits: height 7.8-12.9 cm, roll 0.3-3.9°); only the pitch (~1° down) is repeatable. The mount is to be measured by hand.
+
+---
+
 ## 2026-11-24 / 2026-11-25: First 3D map (block 4a)
 
 ### Done

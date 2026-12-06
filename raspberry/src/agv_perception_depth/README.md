@@ -47,6 +47,15 @@ ros2 launch agv_perception_depth depth_obstacles.launch.py
 
 Why only up to 15 cm and 1.5 m: the LiDAR sees everything at its own height (~13 cm) better and farther, and Kinect marks of the same walls and furniture, a few cm off beyond 1.5 m, make them thicker and close passages. The Kinect is there for what the LiDAR cannot see. `max_height` assumes the robot is ~15 cm high (to be measured).
 
+## Check the Kinect mount
+
+[scripts/kinect_floor_check.py](scripts/kinect_floor_check.py), read-only: with the robot still in front of 2-3 m of free floor and the driver running, it fits the floor plane and prints the camera height, pitch and roll, and how much of the floor gets a depth reading. With the Kinect level it sees the floor only from ~1.3 m, so the height and roll it gives are not reliable (the pitch is); measure those by hand.
+
+```bash
+python3 scripts/kinect_floor_check.py                                   # registered mode (agv_map3d)
+python3 scripts/kinect_floor_check.py --depth /kinect/depth/image_raw --info /kinect/depth/camera_info
+```
+
 ## Status
 
 Unit tests pass. Checked on the Pi with a synthetic depth image (the computed points match a hand calculation, and the wall appears in the Nav2 costmap), and on the robot: floor flat (pitch error ~0.1°), real objects marked. Not checked yet: thin, dark chair legs, which the robot hit during an exploration (the Kinect v1 often returns no depth on black, shiny surfaces; to be measured). History in [docs/devlog.md](../../../docs/devlog.md).

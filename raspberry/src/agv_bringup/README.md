@@ -89,7 +89,14 @@ When the robot is stuck, in turn, up to 6 times per goal:
 
 ### RViz
 
-Besides the displays for mapping: **Map** `/global_costmap/costmap` and `/local_costmap/costmap` (Color Scheme = costmap), **Path** `/plan`. **2D Goal Pose** in the toolbar: click and drag on the map for position and heading.
+[rviz/agv.rviz](rviz/agv.rviz) has every display already set up (topics, QoS, colours): the 2D map, both costmaps, the robot, the LiDAR, the Kinect obstacles, the planned path, the 3D map from RTAB-Map, and (off by default) the Kinect colour image and the YOLO detections. Displays whose topic is not running just stay empty. On the PC:
+
+```bash
+scp riccardo@agv:~/agv/autonomous-mobile-robot/raspberry/src/agv_bringup/rviz/agv.rviz ~/
+rviz2 -d ~/agv.rviz
+```
+
+**2D Goal Pose** in the toolbar sends a goal: click and drag on the map for position and heading.
 
 ## Status
 

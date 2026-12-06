@@ -1,0 +1,318 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+  Help Height: 0
+  Tree Height: 600
+  Property Tree Widget:
+    Expanded: []
+    Splitter Ratio: 0.5
+- Class: rviz_common/Tool Properties
+  Name: Tool Properties
+  Expanded: []
+  Splitter Ratio: 0.6
+- Class: rviz_common/Views
+  Name: Views
+  Expanded: []
+  Splitter Ratio: 0.5
+Visualization Manager:
+  Class: ''
+  Enabled: true
+  Name: root
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: Grid
+    Enabled: true
+    Cell Size: 1
+    Plane Cell Count: 20
+    Reference Frame: <Fixed Frame>
+    Color: 160; 160; 164
+    Alpha: 0.3
+    Value: true
+  - Class: rviz_default_plugins/Map
+    Name: 2D map (SLAM)
+    Enabled: true
+    Topic:
+      Value: /map
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Filter size: 10
+    Update Topic:
+      Value: /map_updates
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      Filter size: 10
+    Color Scheme: map
+    Alpha: 0.8
+    Draw Behind: false
+    Use Timestamp: false
+    Value: true
+  - Class: rviz_default_plugins/Map
+    Name: Global costmap
+    Enabled: true
+    Topic:
+      Value: /global_costmap/costmap
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Filter size: 10
+    Update Topic:
+      Value: /global_costmap/costmap_updates
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      Filter size: 10
+    Color Scheme: costmap
+    Alpha: 0.4
+    Draw Behind: false
+    Use Timestamp: false
+    Value: true
+  - Class: rviz_default_plugins/Map
+    Name: Local costmap
+    Enabled: true
+    Topic:
+      Value: /local_costmap/costmap
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Filter size: 10
+    Update Topic:
+      Value: /local_costmap/costmap_updates
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      Filter size: 10
+    Color Scheme: costmap
+    Alpha: 0.5
+    Draw Behind: false
+    Use Timestamp: false
+    Value: true
+  - Class: rviz_default_plugins/RobotModel
+    Name: Robot
+    Enabled: true
+    Description Source: Topic
+    Description Topic:
+      Value: /robot_description
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Filter size: 10
+    Visual Enabled: true
+    Collision Enabled: false
+    Alpha: 0.8
+    Value: true
+  - Class: rviz_default_plugins/TF
+    Name: TF frames
+    Enabled: false
+    Show Names: true
+    Show Axes: true
+    Marker Scale: 0.3
+    Value: false
+  - Class: rviz_default_plugins/LaserScan
+    Name: LiDAR
+    Enabled: true
+    Topic:
+      Value: /scan
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      Filter size: 10
+    Style: Points
+    Size (Pixels): 3
+    Color Transformer: FlatColor
+    Color: 255; 255; 255
+    Alpha: 1
+    Decay Time: 0
+    Position Transformer: XYZ
+    Selectable: false
+    Use Fixed Frame: true
+    Use rainbow: true
+    Value: true
+  - Class: rviz_default_plugins/PointCloud2
+    Name: Kinect obstacles
+    Enabled: true
+    Topic:
+      Value: /kinect/depth_obstacles/points
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      Filter size: 10
+    Style: Points
+    Size (Pixels): 4
+    Size (m): 0.02
+    Alpha: 1
+    Color Transformer: FlatColor
+    Color: 255; 0; 0
+    Decay Time: 0
+    Position Transformer: XYZ
+    Selectable: false
+    Use Fixed Frame: true
+    Use rainbow: true
+    Value: true
+  - Class: rviz_default_plugins/Path
+    Name: Planned path
+    Enabled: true
+    Topic:
+      Value: /plan
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      Filter size: 10
+    Color: 0; 255; 0
+    Line Style: Lines
+    Line Width: 0.03
+    Alpha: 1
+    Buffer Length: 1
+    Value: true
+  - Class: rviz_default_plugins/Polygon
+    Name: Robot outline (Nav2)
+    Enabled: true
+    Topic:
+      Value: /local_costmap/published_footprint
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      Filter size: 10
+    Color: 25; 255; 0
+    Alpha: 1
+    Value: true
+  - Class: rtabmap_rviz_plugins/MapCloud
+    Name: 3D map, dense (RTAB-Map MapCloud)
+    Enabled: true
+    Topic:
+      Value: /rtabmap/mapData
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      Filter size: 10
+    Cloud decimation: 1
+    Cloud max depth (m): 3.5
+    Cloud min depth (m): 0
+    Cloud voxel size (m): 0.01
+    Node filtering radius (m): 0
+    Node filtering angle (degrees): 30
+    Style: Points
+    Size (Pixels): 2
+    Size (m): 0.01
+    Alpha: 1
+    Color Transformer: RGB8
+    Value: true
+  - Class: rviz_default_plugins/PointCloud2
+    Name: 3D map, light (cloud_map from the Pi)
+    Enabled: false
+    Topic:
+      Value: /rtabmap/cloud_map
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      Filter size: 10
+    Style: Points
+    Size (Pixels): 2
+    Size (m): 0.02
+    Alpha: 1
+    Color Transformer: RGB8
+    Color: 255; 0; 0
+    Decay Time: 0
+    Position Transformer: XYZ
+    Selectable: false
+    Use Fixed Frame: true
+    Use rainbow: true
+    Value: false
+  - Class: rviz_default_plugins/Image
+    Name: Kinect colour
+    Enabled: false
+    Topic:
+      Value: /kinect/rgb/image_raw
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      Filter size: 10
+    Normalize Range: true
+    Value: false
+  - Class: rviz_default_plugins/Image
+    Name: YOLO detections
+    Enabled: false
+    Topic:
+      Value: /kinect/detections/image
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      Filter size: 10
+    Normalize Range: true
+    Value: false
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: map
+    Frame Rate: 30
+  Tools:
+  - Class: rviz_default_plugins/Interact
+    Hide Inactive Objects: true
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/Measure
+    Line color: 128; 128; 0
+  - Class: rviz_default_plugins/SetGoal
+    Topic:
+      Value: /goal_pose
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      Filter size: 10
+  - Class: rviz_default_plugins/PublishPoint
+    Single click: true
+    Topic:
+      Value: /clicked_point
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      Filter size: 10
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Target Frame: base_link
+      Distance: 6
+      Pitch: 0.9
+      Yaw: 3.9
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0
+      Focal Shape Fixed Size: true
+      Focal Shape Size: 0.05
+      Near Clip Distance: 0.01
+      Invert Z Axis: false
+      Value: Orbit (rviz)
+    Saved: null
+Window Geometry:
+  Height: 900
+  Width: 1500
+  Hide Left Dock: false
+  Hide Right Dock: true
+  Displays:
+    collapsed: false
+  Views:
+    collapsed: true
+  Tool Properties:
+    collapsed: true
