@@ -2,8 +2,10 @@
 
     ros2 launch agv_perception_depth depth_obstacles.launch.py
 
-Needs the Kinect driver running in the /kinect namespace (kinect_v1_bringup).
-Out: /kinect/depth_obstacles/points and /kinect/depth_obstacles/floor (base_footprint).
+Needs the Kinect driver running in the /kinect namespace in `registered` mode
+(agv_bringup robot.launch.py starts it). In: depth_registered/image_raw and
+depth_registered/camera_info. Out: /kinect/depth_obstacles/points and
+/kinect/depth_obstacles/floor (base_footprint).
 """
 
 from launch import LaunchDescription
@@ -17,5 +19,7 @@ def generate_launch_description():
         [FindPackageShare('agv_perception_depth'), 'config', 'depth_obstacles.yaml'])
     return LaunchDescription([
         Node(package='agv_perception_depth', executable='depth_obstacles', name='depth_obstacles',
-             namespace='kinect', output='screen', parameters=[params]),
+             namespace='kinect', output='screen', parameters=[params],
+             remappings=[('depth/image_raw', 'depth_registered/image_raw'),
+                         ('depth/camera_info', 'depth_registered/camera_info')]),
     ])

@@ -5,10 +5,10 @@
 #include <string>
 #include <vector>
 
-#include "agv_explore/grid.hpp"
+#include "agv_common/grid.hpp"
 
-inline agv_explore::Grid grid(const std::vector<std::string> &rows) {
-  agv_explore::Grid g;
+inline agv_common::Grid grid(const std::vector<std::string> &rows) {
+  agv_common::Grid g;
   g.height = static_cast<int>(rows.size());
   g.width = static_cast<int>(rows[0].size());
   g.resolution = 1.0;

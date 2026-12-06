@@ -4,9 +4,11 @@
 #include <ctime>
 #include <string>
 
-#include "agv_explore/grid.hpp"
+#include "agv_common/grid.hpp"
 
 namespace agv_explore {
+
+using agv_common::Grid;
 
 // <path>.pgm (trinary: free 254, occupied 0, unknown 205; top row = largest y) and
 // <path>.yaml (image, resolution, origin, thresholds). Creates the directory.

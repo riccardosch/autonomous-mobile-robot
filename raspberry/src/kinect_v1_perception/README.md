@@ -58,16 +58,14 @@ ros2 launch kinect_v1_perception perception.launch.py
 
 | Argument | Default | |
 |---|---|---|
-| `driver` | `true` | Also start the Kinect driver (`false` if it is already running) |
 | `sound` | `true` | `sound_localizer` |
 | `sound_type` | `true` | `sound_classifier` (needs `sound:=true`) |
 | `yolo` | `true` | `yolo_detector` |
-| `depth_mode` | `mm` | Passed to the driver: `mm`, `registered`, `off` |
 | `namespace` | `kinect` | |
 
 One node alone: `ros2 run kinect_v1_perception yolo_detector --ros-args -r __ns:=/kinect`.
 
-Only one process can own the Kinect: stop a running driver before launching with `driver:=true`.
+The Kinect driver is not started here: only one process can own the Kinect, and [agv_bringup](../agv_bringup/) starts it (`robot.launch.py`, or `kinect.launch.py` alone) in `registered` mode with colour and audio on.
 
 ## Topics
 

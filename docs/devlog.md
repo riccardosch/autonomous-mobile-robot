@@ -5,6 +5,41 @@ The *current* state of each part lives in the READMEs; this file keeps the histo
 
 ---
 
+## 2026-12-06: The robot in layers, one command
+
+### Done
+- Four layers, so that phases no longer restart the robot: hardware (`agv_bringup`: wheels, LiDAR, Kinect, model, odometry, 2D SLAM), navigation (new `agv_navigation`: Nav2, costmaps, recovery tree, moved out of `agv_bringup` with `git mv`), skills (`agv_explore`, `agv_map3d`, `kinect_v1_perception`), mission (new `agv_mission`).
+- New `agv_interfaces` with the `Explore` action (goal: map name, time limit; feedback: state, frontiers, goals, time; result: success, reason, map path).
+- The explorer is a skill: idle until a goal on `/explore`, fresh memory for every goal, feedback once a second, result at the end, cancel stops the robot. Its launch starts only the node; the decisions did not change (simulation: same 17 goals, 100% of the house).
+- `agv_mission`: phases and state file (`~/maps/mission.yaml`) in a ROS-free module with tests; the node asks `/explore` when there is no 2D map and records the result. `agv.launch.py` starts all layers with one command. Simulation: first run explores and writes the state, second run reads it and does not explore again.
+
+### Learned
+- In Jazzy, Ctrl+C makes `rclpy.spin` raise `ExternalShutdownException`, not only `KeyboardInterrupt`.
+- `ros2 run` wrappers did not always exit after SIGINT in the test scripts; the scripts start the executables directly.
+- A plain `colcon build` of the whole workspace rebuilds `kinect_v1_perception` with the system Python (it happened twice in one day): `raspberry/build.sh` builds everything and then that package inside the venv.
+
+### Next steps
+- Run `agv.launch.py` on the robot (it also checks the single Kinect owner and the `registered` depth for the obstacles).
+- Block B1: automatic 3D coverage as a second skill with its own action, after the exploration in the mission.
+
+---
+
+## 2026-12-06: Cleanup before the automatic 3D map
+
+### Done
+- One owner for the Kinect: `agv_bringup/launch/kinect.launch.py` is the only place the driver is started, always in `registered` mode with colour and audio, and `robot.launch.py` includes it (`kinect:=true`, like the LiDAR). `nav.launch.py`, `agv_map3d/rtabmap.launch.py` and `kinect_v1_perception/perception.launch.py` no longer start it, so obstacles, 3D mapping and perception can run together. `depth_obstacles` reads `depth_registered/*`.
+- `rgbd_sync` pairs colour and depth within 20 ms (`approx_sync_max_interval`): no more "time difference is high" warnings.
+- `agv_map3d/scripts/export_map3d.sh`: dense cloud (~10 s) and, with `--mesh`, a textured mesh (~30 s); refuses while RTAB-Map still has the database open.
+- RViz: `MapCloud` display (the PC builds the dense cloud from `/rtabmap/mapData`).
+- Docs brought up to date (status table, manual driving section, 3D README with the first screenshot).
+- Disk: PlatformIO build of the learn example (603 MB), old test maps and status notes removed (~700 MB).
+
+### Learned
+- `kinect_v1_perception` must be rebuilt inside `~/agv_venv` (`python -m colcon`); a plain `colcon build` puts `/usr/bin/python3` back in its nodes.
+- At start-up the Kinect sometimes streams only colour (`No depth frames` in the driver log) and the wheel ESP32 sometimes does not open its micro-ROS session: restarting the launch fixes both; check before blaming the code.
+
+---
+
 ## 2026-12-06: Denser 3D cloud; the floor and the Kinect mount
 
 ### Done

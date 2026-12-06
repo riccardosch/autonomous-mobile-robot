@@ -20,10 +20,11 @@ find_package(nav_msgs REQUIRED)
 find_package(nav2_msgs REQUIRED)
 find_package(slam_toolbox REQUIRED)
 find_package(tf2_ros REQUIRED)
+find_package(agv_interfaces REQUIRED)
+find_package(agv_common REQUIRED)
 
 # Exploration logic, without ROS: reused by the node and the tests
 add_library(explore_core
-  src/grid.cpp
   src/frontiers.cpp
   src/frontier_memory.cpp
   src/goal_selector.cpp
@@ -33,6 +34,7 @@ target_include_directories(explore_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
+target_link_libraries(explore_core agv_common::agv_common)
 
 add_executable(explorer src/explorer_node.cpp)
 target_link_libraries(explorer
@@ -43,6 +45,7 @@ target_link_libraries(explorer
   ${nav2_msgs_TARGETS}
   ${slam_toolbox_TARGETS}
   tf2_ros::tf2_ros
+  ${agv_interfaces_TARGETS}
 )
 
 install(TARGETS explore_core ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)

@@ -8,7 +8,7 @@ Terminal 1, the robot with the 2D SLAM:
 ```bash
 ros2 launch agv_bringup robot.launch.py
 ```
-Terminal 2, the 3D mapper (it also starts the Kinect driver):
+Terminal 2, the 3D mapper (the Kinect driver comes from `robot.launch.py`):
 ```bash
 ros2 launch agv_map3d rtabmap.launch.py name:=casa3d
 ```
@@ -22,9 +22,8 @@ Ctrl+C in terminal 2 closes the database `~/maps/casa3d.db`.
 |---|---|---|
 | `name` | `map3d` | database `~/maps/<name>.db` |
 | `keep` | `false` | `true`: continue that database instead of replacing it |
-| `driver` | `true` | `false` if the Kinect driver already runs in `registered` mode |
 
-Only one process can own the Kinect: do not run `nav.launch.py` with `kinect:=true` or `kinect_v1_perception` at the same time.
+The Kinect driver is started once, by `agv_bringup` (`robot.launch.py`); this launch only subscribes to it, so it runs together with Nav2, the Kinect obstacles and `kinect_v1_perception`.
 
 ## How it works
 
@@ -38,14 +37,28 @@ Frames: the robot pose comes from the 2D SLAM (TF `map → base_footprint`, alre
 
 Parameters: [config/rtabmap.yaml](config/rtabmap.yaml), with the values that differ from RTAB-Map's defaults commented.
 
+## Automatic coverage (in progress)
+
+[coverage.hpp](include/agv_map3d/coverage.hpp), no ROS, tested in [test/](test/test_coverage.cpp): what the Kinect has seen and where to look next, on the 2D map.
+
+- **Targets**: surfaces of walls and furniture (occupied cells facing free space) and the floor (free cells, every 2nd row and column).
+- **Seen** from a view (position + heading): inside the 57° field of view, in range (surfaces 0.5-3 m; floor 1.3-3.5 m, closer it is too grazing for the Kinect), nothing occupied or unknown in between. Remembered by world position, so it survives the map growing.
+- **Next view**: free spots on a 25 cm lattice (cost ≤ 85 on the global costmap), 8 headings each; best `new targets / (1 + 0.5 × distance)`, floor targets counting half; none if no view gains at least 10.
+
+On the saved map of a room (`casa`, 93 × 82 cells) it picks a view in ~0.08 s on the Pi and, looking from 14 views, covers 81% of the surfaces and 96% of the floor. The node that drives the robot through the views (block B1b) comes next.
+
 ## Look at the result
 
-In RViz on the PC: *Fixed Frame* `map3d`, **PointCloud2** `/rtabmap/cloud_map` (the 3D map grows while driving), **Image** `/kinect/rgb/image_raw` (Reliability Best Effort).
+![First 3D map of a room in RViz (night, so almost no colour)](../../../docs/3d_map.png)
 
-Afterwards, a coloured point cloud file for any 3D viewer (MeshLab, CloudCompare):
+
+In RViz on the PC, with [agv_bringup/rviz/agv.rviz](../agv_bringup/rviz/agv.rviz): **3D map, dense** (`rtabmap_rviz_plugins/MapCloud` on `/rtabmap/mapData`: the PC builds the dense cloud from the views; `sudo apt install ros-jazzy-rtabmap-rviz-plugins` on the PC) or **3D map, light** (`/rtabmap/cloud_map`, 5 cm voxels, sent whole by the Pi).
+
+Afterwards, files for any 3D viewer (CloudCompare, MeshLab), with [scripts/export_map3d.sh](scripts/export_map3d.sh):
 ```bash
-rtabmap-export --cloud --output_dir ~/maps ~/maps/casa3d.db      # -> ~/maps/casa3d_cloud.ply
-rtabmap-info ~/maps/casa3d.db                                    # views, links, loop closures
+ros2 run agv_map3d export_map3d.sh casa3d          # dense coloured cloud -> ~/maps/casa3d_cloud.ply (~10 s)
+ros2 run agv_map3d export_map3d.sh casa3d --mesh   # + textured mesh -> ~/maps/casa3d_mesh.obj/.mtl/.jpg (~30 s)
+rtabmap-info ~/maps/casa3d.db                      # views, links, loop closures
 ```
 `rtabmap-databaseViewer ~/maps/casa3d.db` (a window application: on the PC, with RTAB-Map installed) shows every view and the graph.
 

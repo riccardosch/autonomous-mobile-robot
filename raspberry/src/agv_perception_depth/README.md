@@ -39,7 +39,7 @@ colcon build --packages-select agv_perception_depth
 colcon test --packages-select agv_perception_depth && colcon test-result --verbose
 ```
 
-Normally started by `ros2 launch agv_bringup nav.launch.py` (argument `kinect:=true`, the default). Alone, with the Kinect driver and the robot model running:
+Normally started by [agv_navigation](../agv_navigation/) `navigation.launch.py` (argument `kinect:=true`, the default). Alone, with the Kinect driver (agv_bringup `robot.launch.py`) and the robot model running:
 
 ```bash
 ros2 launch agv_perception_depth depth_obstacles.launch.py

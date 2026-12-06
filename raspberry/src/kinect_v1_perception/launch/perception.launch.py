@@ -13,20 +13,18 @@
 # limitations under the License.
 
 """
-Kinect driver plus the perception nodes, with one command.
+The perception nodes, on top of the Kinect driver started by agv_bringup
+(robot.launch.py, or kinect.launch.py alone): only one process can own the Kinect.
 
   ros2 launch kinect_v1_perception perception.launch.py
   ros2 launch kinect_v1_perception perception.launch.py yolo:=false
-  ros2 launch kinect_v1_perception perception.launch.py driver:=false   # driver already running
 """
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
-from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import AndSubstitution, LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import AndSubstitution, LaunchConfiguration
 from launch_ros.actions import Node
-from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
@@ -36,26 +34,14 @@ def generate_launch_description():
         return Node(package='kinect_v1_perception', executable=executable,
                     namespace=namespace, output='screen', condition=IfCondition(condition))
 
-    driver = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(PathJoinSubstitution(
-            [FindPackageShare('kinect_v1_bringup'), 'launch', 'kinect.launch.py'])),
-        launch_arguments={'namespace': namespace,
-                          'depth_mode': LaunchConfiguration('depth_mode')}.items(),
-        condition=IfCondition(LaunchConfiguration('driver')))
-
     return LaunchDescription([
         DeclareLaunchArgument('namespace', default_value='kinect'),
-        DeclareLaunchArgument('driver', default_value='true',
-                              description='Also start the Kinect driver (kinect_v1_bringup)'),
-        DeclareLaunchArgument('depth_mode', default_value='mm',
-                              description="Driver depth mode: 'mm', 'registered' or 'off'"),
         DeclareLaunchArgument('sound', default_value='true',
                               description='Sound detection, direction and LED'),
         DeclareLaunchArgument('sound_type', default_value='true',
                               description='Kind of sound (YAMNet); needs sound:=true'),
         DeclareLaunchArgument('yolo', default_value='true',
                               description='Object detection on the RGB image (YOLO26)'),
-        driver,
         node('sound_localizer', LaunchConfiguration('sound')),
         node('sound_classifier', AndSubstitution(LaunchConfiguration('sound'),
                                                  LaunchConfiguration('sound_type'))),

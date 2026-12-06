@@ -1,0 +1,18 @@
+# Explore the reachable space by itself (frontier exploration) and save the 2D map.
+# Served by agv_explore/explorer as /explore.
+
+# Goal
+string map_name            # saved map name in the maps folder; empty = house_<date>_<time>
+float32 time_limit_min     # stop and save after this; 0 = the explorer's parameter
+---
+# Result
+bool success               # the map was saved
+string reason              # why the exploration ended
+string map_path            # saved map without extension (.pgm, .yaml, .posegraph)
+uint32 blacklisted         # frontiers given up
+---
+# Feedback
+string state               # waiting_for_data, choosing, driving
+uint32 frontiers           # frontiers on the map now
+uint32 goals_sent
+float32 elapsed_s

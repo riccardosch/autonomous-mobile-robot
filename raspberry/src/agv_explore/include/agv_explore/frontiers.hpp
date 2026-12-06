@@ -6,9 +6,15 @@
 
 #include <vector>
 
-#include "agv_explore/grid.hpp"
+#include "agv_common/grid.hpp"
 
 namespace agv_explore {
+
+// The basic types, used by all the exploration modules.
+using agv_common::Grid;
+using agv_common::Point;
+using agv_common::Robot;
+using agv_common::distance;
 
 struct Frontier {
   int size = 0;                    // cells

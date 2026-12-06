@@ -66,6 +66,28 @@ Model, dimensions and launch instructions: [agv_description](raspberry/src/agv_d
 | [docs/devlog.md](docs/devlog.md) | Development log (chronological) |
 | [docs/caseLidar.zip](docs/caseLidar.zip) | Files to 3D print the LiDAR case |
 
+## Run the robot
+
+On the Raspberry Pi, one command starts everything (hardware, navigation, skills, mission); see [agv_mission](raspberry/src/agv_mission/):
+
+```bash
+source /opt/ros/jazzy/setup.bash && source ~/kinect/install/setup.bash && source ~/microros_ws/install/setup.bash
+source ~/agv/autonomous-mobile-robot/raspberry/install/setup.bash
+ros2 launch agv_mission agv.launch.py
+```
+
+Build after a change with `raspberry/build.sh` (all packages, or the ones named): it builds `kinect_v1_perception` inside `~/agv_venv`, which a plain `colcon build` would break.
+
+The ROS 2 packages in [raspberry/src](raspberry/src/), by layer:
+
+| Layer | Packages |
+|---|---|
+| hardware | `lidar_bridge`, `agv_odometry`, `agv_description`, `agv_bringup` (+ Kinect driver in `~/kinect`, micro-ROS agent in `~/microros_ws`) |
+| navigation | `agv_navigation`, `agv_perception_depth` |
+| skills | `agv_explore`, `agv_map3d`, `kinect_v1_perception` |
+| mission | `agv_mission`, `agv_interfaces` |
+| shared | `agv_common` (grid types, no ROS) |
+
 ## Project status
 
 | Part | Status |
@@ -74,23 +96,23 @@ Model, dimensions and launch instructions: [agv_description](raspberry/src/agv_d
 | LiDAR ↔ ESP32-C3 wiring | ✅ Done |
 | LiDAR test (throwaway sketch using the kaiaai/LDS library) | ✅ About 8.3 scans/s, consistent data |
 | ESP32-C3 firmware (parser + USB output) | ✅ Working on the hardware: ~8 scans/s, no checksum or CRC errors |
-| ROS 2 `/scan` topic (`lidar_bridge`, C++) | ✅ Published at ~8 Hz; angle convention still to check on the robot |
+| ROS 2 `/scan` topic (`lidar_bridge`, C++) | ✅ Published at ~8 Hz; orientation checked on the robot |
 | Wheel encoders (ESP32 firmware, block 1) | ✅ Counting verified on both wheels: 516.6 transitions per revolution |
 | Wheel motors, open loop (block 2) | ✅ Directions verified; 11.4-11.8 rad/s at full duty |
 | Wheel speed in rad/s (block 3) | ✅ Spread below 1% at ~7 rad/s |
-| Wheel speed PID (block 4) | ✅ Holds 2-8 rad/s within 0.01 rad/s; transients to retune on the ground |
+| Wheel speed PID (block 4) | ✅ Holds 2-8 rad/s within 0.01 rad/s; transients accepted on the ground (test T9) |
 | Wheel command watchdog (block 5) | ✅ Wheels stop 0.5 s after the last command |
 | IMU on the wheel ESP32 (block 6) | ✅ Acceleration and angular rate in the robot frame, 90° turn read as 90.5° |
 | micro-ROS node on the wheel ESP32 (block 7) | ✅ Wheel states and IMU out, wheel speed targets in (test T8) |
 | Robot model (`agv_description`) | ✅ Chassis, wheel, IMU, LiDAR and Kinect frames |
-| Wheel PI transients retuned on the ground | ⏳ To do |
 | Wheel odometry (`agv_odometry`) | ✅ Works on the robot; tape-measure calibration postponed |
 | Robot launch + SLAM (`agv_bringup`, `slam_toolbox`) | ✅ 2D map of a room built on 2026-11-16 |
 | Kinect perception (`kinect_v1_perception`) | ✅ Sound direction, sound type (YAMNet), objects (YOLO26n) |
-| Navigation (Nav2, `nav.launch.py`) | ✅ Goals from RViz, goes around obstacles seen by the LiDAR |
+| Navigation (Nav2, `nav.launch.py`) | ✅ Goals from RViz; avoids obstacles seen by the LiDAR and low ones seen by the Kinect |
 | Kinect depth in the costmap (`agv_perception_depth`, Spatio-Temporal Voxel Layer) | ✅ Low obstacles marked, forgotten once seen gone |
-| Autonomous exploration (`agv_explore`) | ✅ Explores a room by itself and saves the map (2026-11-21) |
-| 3D map (RTAB-Map) | ⏳ Next |
+| Autonomous exploration (`agv_explore`) | ✅ Explores a room by itself and saves the map (2026-11-21); now a skill behind the `/explore` action |
+| One command + mission (`agv_mission`) | 🔧 Explore → save → remember (`mission.yaml`); works in simulation, to run on the robot |
+| 3D map (`agv_map3d`, RTAB-Map) | 🔧 Built while driving by hand; dense export to point cloud and textured mesh. Next: automatic 3D route |
 | ESP32-C3 enclosure (OpenSCAD) | ✅ STLs generated |
 | LiDAR bracket (Fusion) | 🔍 To check: tolerances and mounting |
 

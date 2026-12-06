@@ -9,11 +9,15 @@
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
+  <depend>agv_common</depend>
+
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>rtabmap_slam</exec_depend>
   <exec_depend>rtabmap_sync</exec_depend>
-  <!-- kinect_v1_bringup (Kinect driver) is built in ~/kinect, sourced as an underlay -->
+  <!-- the Kinect driver is started by agv_bringup (robot.launch.py) -->
+
+  <test_depend>ament_cmake_gtest</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

@@ -15,8 +15,9 @@
   <depend>nav2_msgs</depend>
   <depend>slam_toolbox</depend>
   <depend>tf2_ros</depend>
+  <depend>agv_interfaces</depend>
+  <depend>agv_common</depend>
 
-  <exec_depend>agv_bringup</exec_depend>
   <exec_depend>launch_ros</exec_depend>
 
   <test_depend>ament_cmake_gtest</test_depend>

@@ -1,14 +1,14 @@
-"""Whole robot + SLAM + Nav2: send a goal from RViz and the robot drives there.
+"""Navigation layer: Nav2 and the Kinect obstacles, on top of the hardware layer.
 
-    ros2 launch agv_bringup nav.launch.py
+    ros2 launch agv_bringup robot.launch.py              # terminal 1: hardware + 2D SLAM
+    ros2 launch agv_navigation navigation.launch.py      # terminal 2: send goals from RViz
+    ros2 launch agv_navigation navigation.launch.py kinect:=false   # LiDAR obstacles only
 
-    ros2 launch agv_bringup nav.launch.py kinect:=false   # LiDAR only
+Normally started by agv_mission/agv.launch.py together with the other layers.
 
 What it starts:
-  robot.launch.py       wheels, LiDAR, model, odometry, slam_toolbox (map is built while driving)
-  kinect (kinect:=true) Kinect driver (kinect_v1_bringup, from ~/kinect) + depth_obstacles:
-                        depth image -> obstacle and floor clouds for the costmaps
-  planner_server        path from the robot to the goal on the global costmap (map + scan)
+  depth_obstacles       (kinect:=true) Kinect depth -> obstacle and floor clouds for the costmaps
+  planner_server        path from the robot to the goal on the global costmap (Smac 2D)
   controller_server     follows the path, publishes /cmd_vel (Regulated Pure Pursuit)
   behavior_server       recoveries: back up, wait, spin
   bt_navigator          the /navigate_to_pose action: plan, follow, recover
@@ -40,31 +40,16 @@ SERVERS = [
 
 
 def generate_launch_description():
-    params = PathJoinSubstitution([FindPackageShare('agv_bringup'), 'config', 'nav2.yaml'])
-    robot = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            PathJoinSubstitution([FindPackageShare('agv_bringup'), 'launch', 'robot.launch.py'])),
-        launch_arguments={
-            'wheels_port': LaunchConfiguration('wheels_port'),
-            'lidar_port': LaunchConfiguration('lidar_port'),
-            'slam': 'true',
-        }.items())
+    share = FindPackageShare('agv_navigation')
+    params = PathJoinSubstitution([share, 'config', 'nav2.yaml'])
+    # Our behavior tree (recovery: back up and look again with the Kinect).
+    bt_xml = PathJoinSubstitution([share, 'behavior_trees', 'navigate_to_pose_agv.xml'])
 
-    kinect = IfCondition(LaunchConfiguration('kinect'))
-    kinect_driver = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            PathJoinSubstitution([FindPackageShare('kinect_v1_bringup'), 'launch', 'kinect.launch.py'])),
-        launch_arguments={'enable_rgb': LaunchConfiguration('kinect_rgb')}.items(),
-        condition=kinect)
     depth_obstacles = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution([FindPackageShare('agv_perception_depth'), 'launch',
                                   'depth_obstacles.launch.py'])),
-        condition=kinect)
-
-    # Our behavior tree (recovery: back up and look again with the Kinect).
-    bt_xml = PathJoinSubstitution(
-        [FindPackageShare('agv_bringup'), 'behavior_trees', 'navigate_to_pose_agv.xml'])
+        condition=IfCondition(LaunchConfiguration('kinect')))
     nav2 = [Node(package=package, executable=name, name=name, output='screen',
                  parameters=[params] + ([{'default_nav_to_pose_bt_xml': bt_xml}]
                                         if name == 'bt_navigator' else []))
@@ -73,14 +58,8 @@ def generate_launch_description():
                    name='lifecycle_manager_navigation', output='screen', parameters=[params])
 
     return LaunchDescription([
-        DeclareLaunchArgument('wheels_port', default_value='/dev/ttyUSB0'),
-        DeclareLaunchArgument('lidar_port', default_value='/dev/ttyACM0'),
         DeclareLaunchArgument('kinect', default_value='true',
-                              description='Kinect depth in the costmaps (needs ~/kinect sourced)'),
-        DeclareLaunchArgument('kinect_rgb', default_value='false',
-                              description='Also publish the Kinect RGB image (not needed by Nav2)'),
-        robot,
-        kinect_driver,
+                              description='Kinect obstacles in the costmaps (the driver comes from robot.launch.py)'),
         depth_obstacles,
         *nav2,
         manager,

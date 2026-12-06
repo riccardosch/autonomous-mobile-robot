@@ -1,0 +1,6 @@
+/**:
+  ros__parameters:
+    home_dir: ~/maps              # maps and mission.yaml live here
+    map_name: house               # name of the 2D map the exploration saves
+    explore_time_limit_min: 20.0  # the exploration stops and saves after this
+    max_explore_failures: 2       # then the mission stops and waits for a person

@@ -13,9 +13,12 @@
 
 #include <vector>
 
-#include "agv_explore/grid.hpp"
+#include "agv_common/grid.hpp"
 
 namespace agv_explore {
+
+using agv_common::Grid;
+using agv_common::Point;
 
 class FrontierMemory {
  public:

@@ -6,7 +6,6 @@
 
 #include "agv_explore/frontier_memory.hpp"
 #include "agv_explore/frontiers.hpp"
-#include "agv_explore/grid.hpp"
 
 namespace agv_explore {
 
