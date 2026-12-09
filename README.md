@@ -2,6 +2,16 @@
 
 An autonomous mobile robot built on a Raspberry Pi 5 and ROS 2. It uses a LiDAR salvaged from a robot vacuum cleaner for mapping (SLAM) and navigation.
 
+## The robot
+
+<p align="center">
+  <img src="docs/robot_front.jpeg" width="32%" alt="The robot from the front, with the Kinect v1 on top and the LiDAR behind it">
+  <img src="docs/robot_top.jpeg" width="32%" alt="The robot from above: Kinect, Raspberry Pi 5 in its case, buck converters and LiDAR">
+  <img src="docs/robot_inside.jpeg" width="32%" alt="The open chassis: Raspberry Pi 5, buck converters, ESP32 boards and wiring">
+</p>
+
+The robot is built inside the shell of a Roomba. The Kinect v1 sits on top, with the LiDAR in its bracket behind it and the Raspberry Pi 5 in its case between them. Inside the chassis are the two buck converters, the ESP32 boards and their wiring.
+
 ## Architecture
 
 ```
